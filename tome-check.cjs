@@ -8,6 +8,8 @@ const vm = require("node:vm");
 const root = __dirname;
 const read = name => fs.readFileSync(path.join(root, name), "utf8");
 let elements = new Map();
+let narrow = false;
+const windowHandlers = {};
 const make = (id = "") => ({
   id, hidden:false, value:"", checked:false, textContent:"", style:{}, dataset:{},
   attributes:{}, handlers:{}, parentElement:{prepend(el){elements.set(el.id,el);}},
@@ -27,9 +29,9 @@ Object.defineProperty(view,"innerHTML",{get(){return displayed;},set(h){
   Object.entries(values).forEach(([id,value])=>{if(elements.has(id))get(id).value=value;});
 }});
 const sandbox = {document:{getElementById:get,createElement:()=>make(),title:""},
-  console,location:{hash:""},matchMedia:()=>({matches:true}),performance:{now:()=>0},
+  console,location:{hash:""},matchMedia:q=>({matches:q.includes("max-width")?narrow:true}),performance:{now:()=>0},
   requestAnimationFrame:()=>1,cancelAnimationFrame(){},setTimeout,
-  addEventListener(){},scrollTo(){}};
+  addEventListener(k,fn){windowHandlers[k]=fn;},scrollTo(){}};
 sandbox.window=sandbox;
 vm.createContext(sandbox);
 vm.runInContext(read("tome-content.js"),sandbox);
@@ -54,8 +56,26 @@ for(const id of routes){
 }
 const change=(id,value,key="change")=>{const el=get(id);el.value=value;el.handlers[key]({target:el});};
 visit("atlas");
-for(const c of D.con){change("atlas-concept",c.id);assert.match(get("atlas-graph").innerHTML,/data-atlas-id/);assert.match(get("atlas-detail").innerHTML,/Read the concept/);}
-get("atlas-overview").handlers.click();assert.equal((get("atlas-graph").innerHTML.match(/data-atlas-kind="foundation"/g)||[]).length,6);
+for(const mobile of [false,true]){
+  narrow=mobile;windowHandlers.resize();
+  get("atlas-overview").handlers.click();
+  assert.match(get("atlas-graph").innerHTML,mobile?/viewBox="0 0 320 420"/:/viewBox="0 0 680 430"/);
+  assert.equal((get("atlas-graph").innerHTML.match(/data-atlas-kind="foundation"/g)||[]).length,6);
+  for(const c of D.con){
+    change("atlas-concept",c.id);
+    assert.match(get("atlas-graph").innerHTML,mobile?/viewBox="0 0 320 \d+"/:/viewBox="0 0 680 440"/);
+    assert.match(get("atlas-graph").innerHTML,/data-atlas-id/);
+    assert.match(get("atlas-detail").innerHTML,/Read the concept/);
+    const neighbours=new Set(D.edges.filter(e=>e[0]===c.id||e[1]===c.id).map(e=>e[0]===c.id?e[1]:e[0]));
+    assert.equal((get("atlas-graph").innerHTML.match(/data-atlas-id=/g)||[]).length,neighbours.size+1);
+  }
+}
+// Resizing retains the currently selected concept.
+const selected=get("atlas-concept").value;
+narrow=false;windowHandlers.resize();
+assert.equal(get("atlas-concept").value,selected);
+assert.match(get("atlas-graph").innerHTML,/viewBox="0 0 680 440"/);
+get("atlas-overview").handlers.click();
 visit("chapter-2");change("radix-step","5");assert.match(get("radix-output").innerHTML,/reverse cycle order/);
 change("radix-base","7");assert.match(get("radix-output").innerHTML,/terminates/);
 change("radix-base","2");assert.match(get("radix-output").innerHTML,/period 3/);
@@ -76,4 +96,4 @@ get("why").onclick();assert.match(get("exnote").textContent,/hypothetical causes
 get("open").onclick();assert.match(get("exnote").textContent,/cost of an examination/);
 for(const file of ["assets/resonant-crystal-cover.png","assets/cosmic-accessibility.jpg","assets/quantum-recoverability.jpg"]) assert.ok(fs.statSync(path.join(root,file)).size>0);
 assert.ok(!read("tome-content.js").includes("github.com/richcande1-rca/GoR"));
-console.log("PASS: "+routes.length+" rendered routes; 31 concept views and atlas selections; 60 links; base, cycle, capacity and bell exhibit checks; D-01 enumeration. DOM-stub tests only; no browser layout certification.");
+console.log("PASS: "+routes.length+" rendered routes; 31 concept views and desktop/mobile atlas selections; 60 links; base, cycle, capacity and bell exhibit checks; D-01 enumeration. DOM-stub tests only; no browser layout certification.");
