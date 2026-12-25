@@ -16,6 +16,7 @@
   let motionWanted = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   let atlasFocus = "";
   let atlasTerritory = "";
+  let atlasMobile = matchMedia("(max-width:600px)").matches;
   const motionToggle = document.getElementById("motionToggle");
   function setCoverMotion(on) {
     // The existing cover renderer owns its shader and animation state.
@@ -80,12 +81,13 @@
     for(const w of words){if(l&&l.length+w.length+1>max){lines.push(l);l=w;}else l+=(l?" ":"")+w;}if(l)lines.push(l);return lines;
   }
   function mapNode(id,label,x,y,w,h,center=false,type="concept"){
-    const lines=wrapLabel(label,w>135?22:18), top=y-(lines.length-1)*8;
+    const lines=wrapLabel(label,atlasMobile&&type==="concept"?16:w>135?22:18), top=y-(lines.length-1)*8;
     return '<g class="atlas-node" data-atlas-kind="'+type+'" data-atlas-id="'+esc(id)+'" tabindex="0" role="button" aria-label="'+esc(label)+'"><rect x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" rx="8" fill="'+(center?"#57482c":"#171422")+'" stroke="#d9b56c" stroke-width="'+(center?"2":"1.2")+'"/><text x="'+x+'" y="'+top+'" text-anchor="middle" fill="#f2e7d2" font-size="14" font-family="Georgia,serif" dominant-baseline="middle">'+lines.map((l,i)=>'<tspan x="'+x+'" dy="'+(i?16:0)+'">'+esc(l)+'</tspan>').join("")+'</text></g>';
   }
   function atlasOverview(){
-    const points=Object.fromEntries(D.found.map((f,i)=>{let a=-Math.PI/2+i*Math.PI/3;return[f.id,[340+228*Math.cos(a),215+157*Math.sin(a)]]}));
-    let svg='<svg class="map" viewBox="0 0 680 430" role="group" aria-label="Six foundations and their cross-foundation relationships">';
+    const portrait=[[160,48],[244,140],[244,280],[160,372],[76,280],[76,140]];
+    const points=Object.fromEntries(D.found.map((f,i)=>{let a=-Math.PI/2+i*Math.PI/3;return[f.id,atlasMobile?portrait[i]:[340+228*Math.cos(a),215+157*Math.sin(a)]]}));
+    let svg='<svg class="map" viewBox="'+(atlasMobile?"0 0 320 420":"0 0 680 430")+'" role="group" aria-label="Six foundations and their cross-foundation relationships">';
     const edges={};
     D.edges.forEach(([a,b])=>{const fa=byId[a].f,fb=byId[b].f;if(fa===fb)return;const key=[fa,fb].sort().join("|");edges[key]=(edges[key]||0)+1;});
     Object.entries(edges).forEach(([key,count])=>{let [a,b]=key.split("|"),[x1,y1]=points[a],[x2,y2]=points[b];svg+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#d9b56c" stroke-opacity=".45" stroke-width="'+Math.min(1+count*.5,5)+'"><title>'+esc(fT[a].t+" — "+fT[b].t+": "+count+" stated links")+'</title></line>';});
@@ -97,11 +99,18 @@
     found.value=atlasTerritory;select.value=atlasFocus;
     if(atlasFocus){
       const c=byId[atlasFocus],r=relationList(c.id),groups=Object.groupBy?Object.groupBy(r,x=>x.id):r.reduce((o,x)=>((o[x.id]??=[]).push(x),o),{});
-      const ids=Object.keys(groups), n=ids.length, cy=220, cx=340;
-      let svg='<svg class="map" viewBox="0 0 680 440" role="group" aria-label="'+esc("Relationships of "+c.t)+'">';
+      const ids=Object.keys(groups), n=ids.length;
+      const height=atlasMobile?Math.max(160,n*88+16):440, cy=height/2, cx=atlasMobile?75:340;
+      let svg='<svg class="map" viewBox="0 0 '+(atlasMobile?320:680)+' '+height+'" role="group" aria-label="'+esc("Relationships of "+c.t)+'">';
       let nodes="";
-      ids.forEach((id,i)=>{const a=-Math.PI/2+i*2*Math.PI/n,x=cx+230*Math.cos(a),y=cy+165*Math.sin(a),kind=groups[id][0].kind;svg+='<line x1="'+cx+'" y1="'+cy+'" x2="'+x+'" y2="'+y+'" stroke="'+K[kind]+'" stroke-width="2" opacity=".9"'+(kind==="Analogy"?' stroke-dasharray="5 4"':"")+'><title>'+esc(groups[id].map(v=>v.label).join("; "))+'</title></line>';nodes+=mapNode(id,byId[id].t,x,y,142,64);});
-      graph.innerHTML=svg+nodes+mapNode(c.id,c.t,cx,cy,164,72,true)+'</svg><div class="legend">'+Object.entries(K).map(([k,col])=>'<span><i style="background:'+col+'"></i>'+k+'</span>').join("")+'</div>';
+      ids.forEach((id,i)=>{
+        const a=-Math.PI/2+i*2*Math.PI/n,x=atlasMobile?241:cx+230*Math.cos(a),y=atlasMobile?height/2+(i-(n-1)/2)*88:cy+165*Math.sin(a),kind=groups[id][0].kind;
+        // On narrow screens the hub and its neighbours occupy separate columns.
+        // Edges stay within the gutter instead of passing through other nodes.
+        svg+='<line x1="'+(atlasMobile?cx+70:cx)+'" y1="'+cy+'" x2="'+(atlasMobile?x-74:x)+'" y2="'+y+'" stroke="'+K[kind]+'" stroke-width="2" opacity=".9"'+(kind==="Analogy"?' stroke-dasharray="5 4"':"")+'><title>'+esc(groups[id].map(v=>v.label).join("; "))+'</title></line>';
+        nodes+=mapNode(id,byId[id].t,x,y,atlasMobile?148:142,atlasMobile?76:64);
+      });
+      graph.innerHTML=svg+nodes+mapNode(c.id,c.t,cx,cy,atlasMobile?140:164,atlasMobile?80:72,true)+'</svg><div class="legend">'+Object.entries(K).map(([k,col])=>'<span><i style="background:'+col+'"></i>'+k+'</span>').join("")+'</div>';
       detail.innerHTML='<div class="panel"><p class="kicker">'+esc(fT[c.f].t)+'</p><h3>'+esc(c.t)+'</h3><p>'+esc(c.d)+'</p><p>'+link(c.id,"Read the concept ›")+'</p><div class="atlas-links">'+ids.map(id=>'<button type="button" data-focus="'+esc(id)+'"><span>'+esc(groups[id].map(v=>v.label).join(" · "))+'</span>'+esc(byId[id].t)+'</button>').join("")+'</div></div>';
     } else {
       graph.innerHTML=atlasOverview();
@@ -223,5 +232,11 @@
   for(const id of ["enterCrystal","enterText"])document.getElementById(id).addEventListener("click",()=>{location.hash="entrance"});
   document.getElementById("back").addEventListener("click",()=>{location.hash=""});
   window.addEventListener("hashchange",route);
+  window.addEventListener("resize",()=>{
+    const narrow=matchMedia("(max-width:600px)").matches;
+    if(narrow===atlasMobile)return;
+    atlasMobile=narrow;
+    if(location.hash==="#atlas")drawAtlas();
+  });
   route();
 })();
