@@ -4,7 +4,7 @@ The approved goal is to make the consolidated Geography of Repetition reader edi
 
 ## Source-to-destination map
 
-The three-volume reader edition (v0.1, 24 December 2026; 86 pages) is the source baseline. The archive's historical section and claim identifiers are retained as locators where relevant, and are not re-numbered as public chapter numbers. The full archive is separate.
+The three-volume reader edition (v0.1, 24 December 2026; 86 pages) is the original consolidation baseline. The current reader edition is v0.2 (24 December 2026; 87 pages), an editorial revision that reconciles navigation, notation, register counts, spelling and attribution without changing the mathematics or claim standing. The baseline remains v0.1 for provenance. The archive's historical section and claim identifiers are retained as locators where relevant, and are not re-numbered as public chapter numbers. The full archive is separate.
 
 | Public destination | Reader source |
 | --- | --- |
@@ -28,10 +28,14 @@ Each concept provides a more specific source locator, a checkable example or sco
 - Public text is separate from the rendering logic. Every planned concept and Journey chapter now has a reading route. The original concept text and image contents are retained; the entrance and question now point to Evidence and distinguish recognition of repetition from physical repetition. The original Chapter I now leads directly to Chapter II.
 - The atlas preserves the prior eight stated directional links and adds 52 editorial relationships, each labelled by type. Its overview does not imply epistemic strength or independence. Individual concept maps and the accompanying lists offer equivalent navigation; the links are reading relationships, not claims of logical equivalence.
 - Interactive witnesses in chapters II–IV are exact finite computations in explicitly specified models; Chapter I is an animated historical illustration, not measurement data. No numerical results beyond the archived models or the displayed elementary witnesses are claimed.
-- Source records, caveats and a compact public evidence guide replace inaccessible private links. The README's existing attribution convention is preserved; no retroactive authorship claim or change to the private archive is made.
+- Source records, caveats and a compact public evidence guide replace inaccessible private links. The README now follows the reader editions' v0.2 attribution convention: human research direction and conceptual development by Rich; AI-assisted analysis, critique and drafting by ChatGPT, Claude and Gemini. Particular contributions follow their documented provenance, including Gemini's earlier contributions; no retroactive authorship claim or change to the private archive is made.
 
 ## Examination
 
 The static fragments and link targets were checked; all 31 concept entries contain three depths and all 7 Journey chapters are written. All 60 concept connections target existing nodes, and all nodes have at least one connection. The three existing images retain their decoded bytes; local image files parse and have the original dimensions. Node syntax checks and the repository's `tome-check.cjs` exercise 44 routes, all 31 atlas concept selections, number-base and sampling changes, joint cycle accessibility, the D-01 capacity example (including all 169 state pairs), and illustrative bell controls. These checks use a lightweight DOM stub. The local Chromium executable was absent, so this does not establish visual browser layout, deployed GitHub Pages behaviour, screen-reader compliance, or comprehensive accessibility certification. A live-browser check is a separate examination.
+
+## Pre-announcement review — 24 December 2026
+
+The review corrected the Evidence page's star-metric wording to four sites and made the three opposite-pair sums explicit, changed “discoveries” to “findings” on the entrance page, and reconciled edition and attribution terminology with v0.2 while preserving the original source baseline. The publication boundary and claim standings are unchanged. No private archive material has been added.
 
 This edition does not replace the private manuscript, change its standing, or close the research programme.
