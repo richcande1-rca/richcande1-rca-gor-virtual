@@ -4,8 +4,19 @@
 
 What belongs to existence, and what belongs to the way we observe and represent it?
 
-Open `index.html` (or the GitHub Pages site for this repository) to enter: an animated cover opens into the encyclopedia — an entrance, contents grouped by six foundations, concept pages at three depths (Understand, Examine, Investigate), and an atlas of how the concepts connect.
+[Enter the living tome](https://richcande1-rca.github.io/richcande1-rca-gor-virtual/).
 
-This is the reader's version. Its text is written in the GoR research archive, which is kept separately; citations in the pages name the archive documents they draw on. Pages marked "to come" are not yet written.
+On 24 December 2026, the three-volume reader edition provided the basis for a completed first public reading synthesis:
+
+- **The Journey:** seven connected, plain-language chapters, with four interactive illustrations.
+- **The Encyclopedia:** all 31 planned concepts, grouped in the six foundations, at three depths (Understand, Examine, Investigate).
+- **The Atlas:** explore 60 directed concept relationships, with a six-foundation overview, concept-focused diagrams and equivalent keyboard-operable lists.
+- **Evidence:** claim standings, checkable examples, recorded corrections, open investigations and bibliographic context.
+
+This is the reader's version, not a new theory or an independent mathematical audit. The complete research archive and its three compiled reader editions are maintained separately. Source names in this public tome identify provenance; they are not public download links. Read the scope of each claim.
+
+## Local use and maintenance
+
+Open `index.html` or serve this folder as a static site. No build process is needed. `tome-content.js` holds the editable public reading text and relationship map; `tome.js` holds navigation, exhibit and atlas logic. The original cover and two original illustration files are preserved byte-for-byte in `assets/` (formerly embedded in the HTML). Run `node tome-check.cjs` for structural and exhibit-logic checks; they are not a substitute for a visual browser review. See [Editorial record](EDITORIAL.md) for source mapping, decisions and limits.
 
 Contributors: Rich (direction), April (ChatGPT), Clo (Claude). Cover artwork: *The Resonant Crystal*.
