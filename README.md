@@ -19,4 +19,4 @@ This is the reader's version, not a new theory or an independent mathematical au
 
 Open `index.html` or serve this folder as a static site. No build process is needed. `tome-content.js` holds the editable public reading text and relationship map; `tome.js` holds navigation, exhibit and atlas logic. The original cover and two original illustration files are preserved byte-for-byte in `assets/` (formerly embedded in the HTML). Run `node tome-check.cjs` for structural and exhibit-logic checks; they are not a substitute for a visual browser review. See [Editorial record](EDITORIAL.md) for source mapping, decisions and limits.
 
-Contributors: Rich (direction), April (ChatGPT), Clo (Claude). Cover artwork: *The Resonant Crystal*.
+Attribution: human research direction and conceptual development by Rich; AI-assisted analysis, critique and drafting by ChatGPT, Claude and Gemini. Credit for particular results, audits and records follows their documented provenance rather than the byline or current participation. Cover artwork: *The Resonant Crystal*.
